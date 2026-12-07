@@ -1,0 +1,45 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zenda-payment-service
+  namespace: zenda
+  labels:
+    app: zenda-payment-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: zenda-payment-service
+  template:
+    metadata:
+      labels:
+        app: zenda-payment-service
+    spec:
+      imagePullSecrets:
+        - name: ecr-registry-secret
+      containers:
+        - name: zenda-payment-service
+          image: 237162087889.dkr.ecr.us-east-1.amazonaws.com/zenda-payment-service:5a9242870465fd1666ee5744bf2ff002625c452b
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
