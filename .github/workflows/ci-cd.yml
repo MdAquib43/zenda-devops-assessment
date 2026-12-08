@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   pull-requests: read
 
@@ -20,6 +20,7 @@ env:
 jobs:
   build-test:
     name: Build and Test
+    if: "!startsWith(github.event.head_commit.message, 'Update deployment image to ')"
     runs-on: ubuntu-latest
 
     steps:
@@ -38,6 +39,7 @@ jobs:
 
   secret-scan:
     name: Secret Scanning - Gitleaks
+    if: "!startsWith(github.event.head_commit.message, 'Update deployment image to ')"
     runs-on: ubuntu-latest
 
     steps:
@@ -76,7 +78,6 @@ jobs:
           docker build \
             -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
 
-
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -91,3 +92,15 @@ jobs:
         run: |
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: Update Kubernetes manifest with new image
+        run: |
+          sed -i "s|image: .*|image: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}|" k8s/deployment.yaml
+
+      - name: Commit and push updated Kubernetes manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/deployment.yaml
+          git commit -m "Update deployment image to ${{ github.sha }}"
+          git push origin HEAD:develop
