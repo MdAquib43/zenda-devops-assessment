@@ -261,7 +261,6 @@ The following tools are required:
 ```bash
 git clone https://github.com/MdAquib43/zenda-devops-assessment.git
 cd zenda-devops-assessment
-cd zenda-payment-service
 ```
 
 Navigate to the directory containing `pom.xml` before running Maven commands.
