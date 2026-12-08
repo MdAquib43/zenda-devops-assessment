@@ -266,7 +266,7 @@ The following tools are required:
 ## 17. Clone the Repository
 
 ```bash
-git clone https://github.com/MdAquib43/zenda-devops-assessment.git
+git clone -b develop https://github.com/MdAquib43/zenda-devops-assessment.git
 cd zenda-devops-assessment
 ```
 
