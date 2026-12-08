@@ -19,6 +19,8 @@ It covers:
 
 ## 2. Architecture
 
+The workflow follows a Git-based deployment model. GitHub Actions builds and publishes the application image, updates the Kubernetes manifest, and Argo CD reconciles the cluster with the desired state in Git.
+
 ```mermaid
 flowchart TD
     A[Developer] --> B[GitHub Develop Branch]
@@ -219,7 +221,12 @@ This is an assessment lab, not a production high-availability deployment.
 - The ECR image pull secret requires periodic refresh because ECR login tokens expire.
 - Metrics Server uses a lab-specific kubelet TLS setting.
 
-## 13. Useful Verification Commands
+## 13. Items Outside the Implemented Scope
+
+- **SonarQube:** Static code analysis was not integrated because the available analysis setup required a paid plan. Gitleaks and Trivy were implemented for secret detection and container vulnerability scanning.
+- **Terraform:** Terraform-based infrastructure provisioning was not included. The assessment was implemented using an existing AWS EC2 environment hosting a single-node kind Kubernetes cluster.
+
+## 14. Useful Verification Commands
 
 ```bash
 kubectl get pods -n zenda
@@ -230,7 +237,7 @@ kubectl get pvc -n monitoring
 kubectl get nodes
 ```
 
-## 14. Application Homepage
+## 15. Application Homepage
 
 The application provides a simple HTML dashboard at the root endpoint (`/`).
 
@@ -243,7 +250,7 @@ The dashboard displays:
 
 Homepage URL: `http://localhost:8080/`
 
-## 15. Prerequisites
+## 16. Prerequisites
 
 The following tools are required:
 
@@ -256,7 +263,7 @@ The following tools are required:
 - kind
 - AWS account with ECR access
 
-## 16. Clone the Repository
+## 17. Clone the Repository
 
 ```bash
 git clone https://github.com/MdAquib43/zenda-devops-assessment.git
@@ -265,7 +272,7 @@ cd zenda-devops-assessment
 
 Navigate to the directory containing `pom.xml` before running Maven commands.
 
-## 17. Build and Run the Application
+## 18. Build and Run the Application
 
 Build and test:
 
@@ -286,7 +293,7 @@ Application endpoints:
 - Students: http://localhost:8080/api/v1/students
 - Payments: http://localhost:8080/api/v1/payments
 
-## 18. Docker Build
+## 19. Docker Build
 
 Build the Docker image:
 
@@ -296,7 +303,7 @@ docker build -t zenda-payment-service:v1 .
 
 GitHub Actions handles image scanning and publishing to Amazon ECR.
 
-## 19. Kubernetes Deployment
+## 20. Kubernetes Deployment
 
 Apply Kubernetes manifests:
 
@@ -313,7 +320,7 @@ kubectl get services -n zenda
 kubectl get hpa -n zenda
 ```
 
-## 20. Access the Application Through Kubernetes
+## 21. Access the Application Through Kubernetes
 
 Forward the Kubernetes service:
 
@@ -326,7 +333,7 @@ Access the application:
 - Homepage: http://localhost:8081/
 - Health: http://localhost:8081/api/health
 
-## 21. GitOps Verification
+## 22. GitOps Verification
 
 Check Argo CD applications:
 
@@ -338,7 +345,9 @@ Verify that the application is Synced and Healthy in the Argo CD dashboard.
 
 Automated synchronization is enabled.
 
-## 22. Screenshot Evidence
+## 23. Screenshot Evidence
+
+A collection of timestamped screenshots is available in the `screenshots/` directory to demonstrate the implementation, execution and validation of the assessment requirements.
 
 The `screenshots/` directory contains evidence of the assessment implementation:
 
