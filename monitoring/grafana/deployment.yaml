@@ -13,6 +13,8 @@ spec:
       labels:
         app: grafana
     spec:
+      securityContext:
+        fsGroup: 472
       containers:
         - name: grafana
           image: grafana/grafana:12.2.0
@@ -34,6 +36,8 @@ spec:
               cpu: 500m
               memory: 512Mi
           volumeMounts:
+            - name: grafana-storage
+              mountPath: /var/lib/grafana
             - name: grafana-dashboard
               mountPath: /var/lib/grafana/dashboards
               readOnly: true
@@ -44,6 +48,9 @@ spec:
               mountPath: /etc/grafana/provisioning/dashboards
               readOnly: true
       volumes:
+        - name: grafana-storage
+          persistentVolumeClaim:
+            claimName: grafana-data
         - name: grafana-dashboard
           configMap:
             name: grafana-dashboard

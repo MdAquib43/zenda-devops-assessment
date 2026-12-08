@@ -13,6 +13,8 @@ spec:
       labels:
         app: alertmanager
     spec:
+      securityContext:
+        fsGroup: 65534
       containers:
         - name: alertmanager
           image: prom/alertmanager:v0.28.1
@@ -27,6 +29,8 @@ spec:
             - name: alertmanager-secret
               mountPath: /etc/alertmanager/secrets
               readOnly: true
+            - name: alertmanager-storage
+              mountPath: /alertmanager
       volumes:
         - name: alertmanager-config
           configMap:
@@ -34,3 +38,6 @@ spec:
         - name: alertmanager-secret
           secret:
             secretName: alertmanager-gmail
+        - name: alertmanager-storage
+          persistentVolumeClaim:
+            claimName: alertmanager-data
