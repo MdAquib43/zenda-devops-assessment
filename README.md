@@ -1,0 +1,231 @@
+# Zenda Payment Service – End-to-End DevOps Project
+
+## 1. Project Overview
+
+This project demonstrates an end-to-end DevOps and SRE implementation for a Spring Boot REST API.
+
+It covers:
+- Application development and automated testing
+- Docker containerization
+- GitHub Actions CI/CD
+- AWS ECR image publishing
+- Kubernetes deployment
+- Argo CD GitOps
+- Horizontal Pod Autoscaling
+- Prometheus and Grafana monitoring
+- Alertmanager Gmail notifications
+- Kubernetes persistent storage
+- Gitleaks and Trivy security scanning
+
+## 2. Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Develop Branch]
+    B --> C[GitHub Actions]
+    C --> D[Maven Build and Tests]
+    C --> E[Gitleaks Secret Scan]
+    D --> F[Docker Build]
+    E --> F
+    F --> G[Trivy Image Scan]
+    G --> H[Amazon ECR]
+    H --> I[Update Kubernetes Manifest]
+    I --> J[GitHub Repository]
+    J --> K[Argo CD]
+    K --> L[Kubernetes kind Cluster]
+    L --> M[Spring Boot Payment Service]
+    M --> N[Prometheus]
+    N --> O[Grafana]
+    N --> P[Alertmanager]
+    P --> Q[Gmail Notifications]
+
+```
+## 3. Application Details
+
+Application: `zenda-payment-service`
+
+Runtime: Java 17, Spring Boot 4.2.0
+
+Port: `8080`
+
+### REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Application health |
+| GET | `/api/v1/students` | Sample student records |
+| GET | `/api/v1/payments` | Sample payment records |
+| GET | `/actuator/health` | Spring Boot health |
+| GET | `/actuator/prometheus` | Prometheus metrics |
+
+The student and payment endpoints currently return sample in-memory data.
+
+### Local Build and Run
+
+```bash
+mvn clean verify
+mvn spring-boot:run
+```
+
+## 4. Kubernetes Deployment
+
+The assessment environment uses a single-node kind cluster hosted on an AWS EC2 Ubuntu instance.
+
+Namespaces:
+- `zenda`
+- `argocd`
+- `monitoring`
+
+Kubernetes manifests:
+
+```text
+k8s/
+├── deployment.yaml
+├── service.yaml
+└── hpa.yaml
+```
+
+## 5. Monitoring and Observability
+
+The monitoring stack consists of Prometheus, Grafana and Alertmanager.
+
+### Prometheus
+
+- Scrape interval: 15 seconds.
+- Collects Spring Boot Actuator metrics.
+- Evaluates application alert rules.
+- Sends firing alerts to Alertmanager.
+
+Metrics endpoint:
+
+`/actuator/prometheus`
+
+### Grafana
+
+The Zenda Payment Service dashboard contains five panels:
+
+1. JVM Memory Usage
+2. CPU Utilization
+3. HTTP Request Rate
+4. Application Availability
+5. HTTP Response Time p95
+
+Prometheus is configured as the Grafana datasource.
+
+### Alertmanager
+
+Alertmanager sends notifications through Gmail SMTP.
+
+SMTP credentials are stored in a Kubernetes Secret and mounted into the container. Credentials must never be committed to Git.
+
+### Configured Alert Rules
+
+| Alert | Condition | Severity |
+|---|---|---|
+| ApplicationDown | Target unavailable for 1 minute | Critical |
+| HighCPUUsage | CPU above 80% for 2 minutes | Warning |
+| HighMemoryUsage | JVM heap above 85% for 2 minutes | Warning |
+| HighHTTPResponseTime | HTTP p95 above 1 second for 2 minutes | Warning |
+
+### Monitoring commands
+
+```bash
+kubectl get pods -n monitoring
+kubectl get services -n monitoring
+kubectl get pvc -n monitoring
+kubectl logs deployment/prometheus -n monitoring
+kubectl logs deployment/grafana -n monitoring
+kubectl logs deployment/alertmanager -n monitoring
+```
+
+## 6. CI/CD Pipeline
+
+GitHub Actions automates the build, test, security scanning and image publishing workflow.
+
+Pipeline stages:
+1. Checkout the source code.
+2. Build the Spring Boot application using Maven.
+3. Run unit tests using `mvn clean verify`.
+4. Scan the repository for exposed secrets using Gitleaks.
+5. Build the Docker image.
+6. Scan the image using Trivy.
+7. Authenticate to AWS using GitHub OIDC.
+8. Push the image to Amazon ECR.
+9. Update the Kubernetes deployment manifest with the new image tag.
+10. Commit the manifest update to the `develop` branch.
+
+The deployment manifest update triggers Argo CD to reconcile the Kubernetes cluster.
+
+## 7. Docker and Amazon ECR
+
+The application uses a multi-stage Docker build with Java 17.
+
+- Maven builds the application in the builder stage.
+- The runtime stage uses a Java 17 JRE image.
+- The application runs as a non-root user.
+- Docker images are stored in Amazon Elastic Container Registry (ECR).
+
+## 8. GitOps with Argo CD
+
+Argo CD continuously monitors the Git repository and deploys the Kubernetes manifests from the `k8s` directory.
+
+Automated sync is enabled with:
+- Prune: removes resources deleted from Git.
+- Self-heal: reconciles manual cluster changes with Git.
+- Git repository: `https://github.com/MdAquib43/zenda-devops-assessment.git`
+- Branch: `develop`
+
+## 9. Horizontal Pod Autoscaling
+
+The application uses a Kubernetes Horizontal Pod Autoscaler (HPA).
+
+- Minimum replicas: 2
+- Maximum replicas: 5
+- CPU utilization target: 60%
+- Scale-up and scale-down behavior is configured in `k8s/hpa.yaml`.
+
+The HPA was tested by generating HTTP load. The deployment scaled from 2 to 5 replicas and returned to 2 replicas after the load stopped.
+
+## 10. Persistent Storage
+
+PersistentVolumeClaims are configured for the monitoring components:
+
+| Component | PVC size |
+|---|---:|
+| Prometheus | 5Gi |
+| Grafana | 2Gi |
+| Alertmanager | 1Gi |
+
+The cluster uses the `standard` StorageClass with the local-path provisioner.
+
+This is a single-node kind lab environment. Storage is backed by the EC2 host and is not highly available. The configured PV reclaim policy is `Delete`.
+
+## 11. Security Practices
+
+- GitHub Actions uses AWS OIDC instead of long-lived AWS access keys.
+- Gitleaks scans the repository for exposed secrets.
+- Trivy scans the built container image.
+- The application container runs as a non-root user.
+- SMTP and Grafana credentials are stored in Kubernetes Secrets, not committed to Git.
+- Kubernetes deployment resources define CPU and memory requests and limits.
+
+## 12. Environment Scope and Limitations
+
+This is an assessment lab, not a production high-availability deployment.
+
+- Kubernetes runs as a single-node kind cluster on one AWS EC2 instance.
+- Student and payment endpoints return sample in-memory data; no database is configured.
+- Persistent storage uses local-path volumes on the kind node.
+- The ECR image pull secret requires periodic refresh because ECR login tokens expire.
+- Metrics Server uses a lab-specific kubelet TLS setting.
+
+## 13. Useful Verification Commands
+
+```bash
+kubectl get pods -n zenda
+kubectl get deployment,service,hpa -n zenda
+kubectl get applications -n argocd
+kubectl get pods -n monitoring
+kubectl get pvc -n monitoring
+kubectl get nodes
+```
