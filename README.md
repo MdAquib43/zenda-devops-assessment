@@ -229,3 +229,130 @@ kubectl get pods -n monitoring
 kubectl get pvc -n monitoring
 kubectl get nodes
 ```
+
+## 14. Application Homepage
+
+The application provides a simple HTML dashboard at the root endpoint (`/`).
+
+The dashboard displays:
+- Zenda Payment Service application name
+- Application running status
+- API Health link
+- Students API link
+- Payments API link
+
+Homepage URL: `http://localhost:8080/`
+
+## 15. Prerequisites
+
+The following tools are required:
+
+- Java 17
+- Maven
+- Git
+- Docker
+- AWS CLI
+- kubectl
+- kind
+- AWS account with ECR access
+
+## 16. Clone the Repository
+
+```bash
+git clone https://github.com/MdAquib43/zenda-devops-assessment.git
+cd zenda-devops-assessment
+cd zenda-payment-service
+```
+
+Navigate to the directory containing `pom.xml` before running Maven commands.
+
+## 17. Build and Run the Application
+
+Build and test:
+
+```bash
+mvn clean verify
+```
+
+Start the application:
+
+```bash
+mvn spring-boot:run
+```
+
+Application endpoints:
+
+- Homepage: http://localhost:8080/
+- Health: http://localhost:8080/api/health
+- Students: http://localhost:8080/api/v1/students
+- Payments: http://localhost:8080/api/v1/payments
+
+## 18. Docker Build
+
+Build the Docker image:
+
+```bash
+docker build -t zenda-payment-service:v1 .
+```
+
+GitHub Actions handles image scanning and publishing to Amazon ECR.
+
+## 19. Kubernetes Deployment
+
+Apply Kubernetes manifests:
+
+```bash
+kubectl apply -f k8s/
+```
+
+Verify resources:
+
+```bash
+kubectl get pods -n zenda
+kubectl get deployments -n zenda
+kubectl get services -n zenda
+kubectl get hpa -n zenda
+```
+
+## 20. Access the Application Through Kubernetes
+
+Forward the Kubernetes service:
+
+```bash
+kubectl port-forward -n zenda svc/zenda-payment-service 8081:8080
+```
+
+Access the application:
+
+- Homepage: http://localhost:8081/
+- Health: http://localhost:8081/api/health
+
+## 21. GitOps Verification
+
+Check Argo CD applications:
+
+```bash
+kubectl get applications -n argocd
+```
+
+Verify that the application is Synced and Healthy in the Argo CD dashboard.
+
+Automated synchronization is enabled.
+
+## 22. Screenshot Evidence
+
+The `screenshots/` directory contains evidence of the assessment implementation:
+
+- Spring Boot application execution
+- Docker image build and ECR publishing
+- GitHub Actions CI/CD pipeline
+- Gitleaks and Trivy security scans
+- Kubernetes deployment and running pods
+- Kubernetes service configuration
+- Argo CD synchronization
+- Application homepage and health endpoint
+- Horizontal Pod Autoscaling
+- Prometheus and Grafana monitoring
+- Alertmanager email notifications
+- GitOps rollback and recovery
+
