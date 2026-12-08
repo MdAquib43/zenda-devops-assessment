@@ -20,7 +20,7 @@ spec:
         - name: ecr-registry-secret
       containers:
         - name: zenda-payment-service
-          image: 237162087889.dkr.ecr.us-east-1.amazonaws.com/zenda-payment-service:5a9242870465fd1666ee5744bf2ff002625c452b
+          image: 237162087889.dkr.ecr.us-east-1.amazonaws.com/zenda-payment-service:a5c93c7ae83c147ce5ad32e73f6a43f56a1f29b9
           ports:
             - containerPort: 8080
           readinessProbe:
