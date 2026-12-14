@@ -13,6 +13,11 @@ FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
 RUN groupadd -r spring && useradd -r -g spring spring
 
 COPY --from=builder /app/target/*.jar app.jar

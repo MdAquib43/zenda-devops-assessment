@@ -1,0 +1,47 @@
+groups:
+  - name: zenda-payment-alerts
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="zenda-payment-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Zenda Payment Service is down"
+          description: "Prometheus cannot scrape the payment service."
+
+      - alert: HighCPUUsage
+        expr: process_cpu_usage > 0.80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "Application CPU usage is above 80%."
+
+      - alert: HighMemoryUsage
+        expr: |
+          (
+            jvm_memory_used_bytes{area="heap"}
+            /
+            jvm_memory_max_bytes{area="heap"}
+          ) > 0.85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM heap memory usage"
+          description: "JVM heap memory usage is above 85%."
+
+      - alert: HighHTTPResponseTime
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_server_requests_seconds_bucket[5m])) by (le)
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP response time"
+          description: "95th percentile HTTP response time is above 1 second."
