@@ -1,7 +1,5 @@
 # Zenda Payment Service – End-to-End DevOps Project
 
-Pipeline execution test - December 2026.
-
 ## 1. Project Overview
 
 This project demonstrates an end-to-end DevOps and SRE implementation for a Spring Boot REST API.
