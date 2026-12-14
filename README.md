@@ -364,3 +364,13 @@ The `screenshots/` directory contains evidence of the assessment implementation:
 - Alertmanager email notifications
 - GitOps rollback and recovery
 
+
+## ECR Authentication Management
+
+- ECR authentication credentials are refreshed using a shell script.
+- A cron job refreshes the Kubernetes image pull secret every six hours.
+- A systemd oneshot service refreshes credentials after EC2 startup.
+- Docker uses the `unless-stopped` restart policy for the kind control-plane container.
+- Kubernetes uses the refreshed `ecr-registry-secret` to pull images from Amazon ECR.
+
+
